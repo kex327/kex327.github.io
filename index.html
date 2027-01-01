@@ -1,0 +1,1088 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#05060f">
+<title>AQIQI · 前端工程师 / 创意开发者</title>
+<meta name="description" content="AQIQI 的个人主页——前端工程师，专注动效、Canvas 与恰到好处的界面细节。">
+<style>
+  :root{
+    --bg:#05060f;
+    --text:#e8eaf2;
+    --muted:#8d93a8;
+    --line:rgba(255,255,255,.09);
+    --cyan:#22d3ee;
+    --indigo:#818cf8;
+    --violet:#c084fc;
+    --pink:#f472b6;
+    --radius:18px;
+    --maxw:1080px;
+    --nav-h:64px;
+    --font: ui-sans-serif, -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Helvetica Neue", "Segoe UI", "Microsoft YaHei", sans-serif;
+    --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  }
+
+  *,*::before,*::after{ box-sizing:border-box; }
+
+  html{
+    scroll-behavior:smooth;
+    scroll-padding-top:calc(var(--nav-h) + 24px);
+    background:var(--bg);
+  }
+
+  body{
+    margin:0;
+    min-height:100vh;
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--font);
+    line-height:1.6;
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    text-rendering:optimizeLegibility;
+  }
+
+  a{ color:inherit; }
+  button{ font-family:inherit; }
+
+  ::selection{ background:rgba(129,140,248,.4); color:#fff; }
+
+  :focus-visible{
+    outline:2px solid var(--cyan);
+    outline-offset:3px;
+    border-radius:6px;
+  }
+
+  /* ---------- 背景层 ---------- */
+  #fx{
+    position:fixed; inset:0; width:100%; height:100%;
+    z-index:0; pointer-events:none; display:block;
+  }
+  .glow{
+    position:fixed; inset:0; z-index:0; pointer-events:none;
+    background:
+      radial-gradient(620px 420px at 18% 18%, rgba(34,211,238,.13), transparent 70%),
+      radial-gradient(720px 520px at 82% 26%, rgba(168,85,247,.13), transparent 70%),
+      radial-gradient(560px 420px at 50% 92%, rgba(99,102,241,.10), transparent 70%);
+  }
+  .cursor-glow{
+    position:fixed; left:0; top:0; width:460px; height:460px;
+    margin:-230px 0 0 -230px; border-radius:50%;
+    pointer-events:none; z-index:1; opacity:0;
+    background:radial-gradient(circle, rgba(103,232,249,.10), rgba(129,140,248,.06) 42%, transparent 70%);
+    mix-blend-mode:screen;
+    transition:opacity .5s ease, transform .35s cubic-bezier(.2,.7,.2,1);
+    will-change:transform;
+  }
+  @media (pointer:coarse){ .cursor-glow{ display:none; } }
+
+  /* ---------- 导航 ---------- */
+  .nav{
+    position:fixed; top:0; left:0; right:0; z-index:10;
+    height:var(--nav-h);
+    display:flex; align-items:center; justify-content:space-between;
+    padding:0 28px;
+    border-bottom:1px solid transparent;
+    transition:background .35s ease, border-color .35s ease, backdrop-filter .35s ease;
+  }
+  .nav.scrolled{
+    background:rgba(5,6,15,.62);
+    -webkit-backdrop-filter:blur(14px) saturate(140%);
+    backdrop-filter:blur(14px) saturate(140%);
+    border-bottom-color:rgba(255,255,255,.07);
+  }
+  .brand{
+    display:inline-flex; align-items:center; gap:10px;
+    font-weight:700; letter-spacing:.08em; font-size:15px;
+    text-decoration:none; color:var(--text);
+  }
+  .brand-dot{
+    width:9px; height:9px; border-radius:50%;
+    background:linear-gradient(135deg,#22d3ee,#c084fc);
+    box-shadow:0 0 14px rgba(103,232,249,.8);
+  }
+  .nav-links{ display:flex; gap:30px; }
+  .nav-links a{
+    position:relative; font-size:14px; color:var(--muted);
+    text-decoration:none; transition:color .25s ease;
+  }
+  .nav-links a::after{
+    content:''; position:absolute; left:0; right:0; bottom:-6px; height:1px;
+    background:linear-gradient(90deg,var(--cyan),var(--violet));
+    transform:scaleX(0); transform-origin:left; transition:transform .3s ease;
+  }
+  .nav-links a:hover{ color:var(--text); }
+  .nav-links a:hover::after{ transform:scaleX(1); }
+
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    padding:11px 22px; border-radius:999px;
+    font-size:14px; font-weight:600; line-height:1;
+    text-decoration:none; border:1px solid transparent;
+    cursor:pointer; white-space:nowrap;
+    transition:transform .25s ease, box-shadow .3s ease, background .3s ease, border-color .3s ease, filter .3s ease;
+  }
+  .btn-primary{
+    background:linear-gradient(100deg,#22d3ee,#818cf8 55%,#c084fc);
+    color:#05060f;
+    box-shadow:0 10px 30px -12px rgba(99,102,241,.65);
+  }
+  .btn-primary:hover{ transform:translateY(-1px); filter:brightness(1.08); }
+  .btn-ghost{
+    color:var(--text); background:rgba(255,255,255,.035);
+    border-color:rgba(255,255,255,.16);
+  }
+  .btn-ghost:hover{ border-color:rgba(103,232,249,.55); transform:translateY(-1px); }
+  .nav-cta{ padding:9px 18px; font-size:13px; }
+
+  /* ---------- 主内容 ---------- */
+  main{ position:relative; z-index:2; }
+
+  .hero{
+    position:relative;
+    min-height:100vh; min-height:100svh;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center;
+    padding:calc(var(--nav-h) + 40px) 24px 90px;
+  }
+  .hero::before{
+    content:''; position:absolute; inset:0; pointer-events:none;
+    background:radial-gradient(ellipse 46% 26% at 50% 44%, rgba(99,102,241,.14), transparent 70%);
+  }
+  .eyebrow{
+    position:relative; margin:0 0 10px;
+    display:inline-flex; align-items:center; gap:10px;
+    font-size:13px; letter-spacing:.22em; text-transform:uppercase;
+    color:var(--muted);
+  }
+  .pulse{
+    width:7px; height:7px; border-radius:50%; background:var(--cyan);
+    box-shadow:0 0 0 0 rgba(34,211,238,.5);
+    animation:pulse 2.2s ease-out infinite;
+  }
+  @keyframes pulse{
+    0%{ box-shadow:0 0 0 0 rgba(34,211,238,.5); }
+    70%{ box-shadow:0 0 0 9px rgba(34,211,238,0); }
+    100%{ box-shadow:0 0 0 0 rgba(34,211,238,0); }
+  }
+
+  .hero-name{
+    position:relative;
+    margin:0;
+    font-size:clamp(3.4rem, 15.5vw, 12rem);
+    font-weight:800;
+    letter-spacing:.02em;
+    line-height:1;
+    white-space:nowrap;
+    background:linear-gradient(100deg,#67e8f9 0%,#818cf8 45%,#c084fc 75%,#f0abfc 100%);
+    -webkit-background-clip:text; background-clip:text;
+    color:transparent;
+    opacity:1;
+    transition:opacity .9s ease .05s;
+    will-change:opacity;
+  }
+  body.arrived .hero-name{ opacity:0; }
+
+  .hero-tagline{
+    position:relative;
+    margin:26px auto 0;
+    max-width:620px;
+    font-size:clamp(15px, 1.6vw, 17px);
+    line-height:1.9;
+    color:#aab1c4;
+  }
+  .hero-cta{
+    position:relative;
+    margin-top:34px;
+    display:flex; gap:14px; flex-wrap:wrap; justify-content:center;
+  }
+
+  .scroll-hint{
+    position:absolute; left:50%; bottom:26px; transform:translateX(-50%);
+    display:flex; flex-direction:column; align-items:center; gap:10px;
+    font-size:11px; letter-spacing:.28em; color:rgba(255,255,255,.42);
+    text-indent:.28em;
+  }
+  .scroll-hint i{
+    display:block; width:1px; height:44px;
+    background:linear-gradient(180deg, rgba(103,232,249,.85), transparent);
+    animation:drop 2.4s ease-in-out infinite;
+    transform-origin:top;
+  }
+  @keyframes drop{
+    0%{ transform:scaleY(.2); opacity:.2; }
+    50%{ transform:scaleY(1); opacity:1; }
+    100%{ transform:scaleY(.2); opacity:.2; }
+  }
+
+  /* ---------- 区块通用 ---------- */
+  .section{ position:relative; padding:118px 24px 128px; }
+  .section-inner{ max-width:var(--maxw); margin:0 auto; }
+  .section-label{
+    display:inline-block;
+    font-family:var(--mono); font-size:11.5px; letter-spacing:.22em;
+    color:#7dd3fc; opacity:.85;
+    margin-bottom:14px;
+  }
+  .section-head{ margin-bottom:44px; }
+  h2{
+    margin:0;
+    font-size:clamp(1.85rem, 3.6vw, 2.7rem);
+    font-weight:700; letter-spacing:-.01em; line-height:1.2;
+  }
+  .section-sub{
+    margin:14px 0 0; max-width:520px;
+    color:var(--muted); font-size:15px; line-height:1.8;
+  }
+
+  #projects{
+    background:linear-gradient(180deg, rgba(5,6,15,0) 0%, rgba(5,6,15,.72) 14%, rgba(5,6,15,.8) 100%);
+  }
+  #about{
+    background:linear-gradient(180deg, rgba(5,6,15,.8), rgba(5,6,15,.86));
+  }
+  #contact{
+    background:linear-gradient(180deg, rgba(5,6,15,.86), rgba(5,6,15,.93));
+    text-align:center;
+    padding-bottom:140px;
+  }
+  #contact .section-sub{ margin-left:auto; margin-right:auto; }
+
+  /* ---------- 项目卡片 ---------- */
+  .cards{
+    display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:22px;
+  }
+  .card{
+    position:relative; overflow:hidden;
+    display:flex; flex-direction:column; gap:16px;
+    padding:18px 18px 22px;
+    border-radius:var(--radius);
+    border:1px solid var(--line);
+    background:linear-gradient(180deg, rgba(255,255,255,.062), rgba(255,255,255,.024));
+    text-decoration:none; color:inherit;
+    transform-style:preserve-3d;
+    transition:transform .2s ease-out, border-color .3s ease, box-shadow .3s ease;
+    will-change:transform;
+  }
+  .card:hover{
+    border-color:rgba(255,255,255,.18);
+    box-shadow:0 26px 70px -26px rgba(99,102,241,.45);
+  }
+  .card::after{
+    content:''; position:absolute; inset:0; pointer-events:none;
+    border-radius:inherit;
+    background:radial-gradient(340px circle at var(--mx,50%) var(--my,50%), rgba(255,255,255,.14), transparent 62%);
+    opacity:0; transition:opacity .35s ease;
+  }
+  .card:hover::after{ opacity:1; }
+
+  .thumb{
+    position:relative; height:148px; border-radius:12px; overflow:hidden;
+    background:var(--accent, linear-gradient(135deg,#0ea5e9,#6366f1));
+    display:flex; align-items:flex-end; justify-content:flex-start;
+    padding:14px 16px;
+  }
+  .thumb::before{
+    content:''; position:absolute; inset:0;
+    background:
+      linear-gradient(rgba(255,255,255,.12) 1px, transparent 1px) 0 0 / 100% 26px,
+      linear-gradient(90deg, rgba(255,255,255,.10) 1px, transparent 1px) 0 0 / 26px 100%;
+    mask-image:linear-gradient(180deg, rgba(0,0,0,.85), transparent 88%);
+    -webkit-mask-image:linear-gradient(180deg, rgba(0,0,0,.85), transparent 88%);
+  }
+  .thumb::after{
+    content:''; position:absolute; right:-42px; top:-42px;
+    width:150px; height:150px; border-radius:50%;
+    background:rgba(255,255,255,.16); filter:blur(4px);
+  }
+  .thumb-no{
+    position:relative; z-index:1;
+    font-family:var(--mono); font-size:2.3rem; font-weight:700; line-height:1;
+    color:rgba(255,255,255,.92);
+    letter-spacing:-.02em;
+    text-shadow:0 4px 24px rgba(0,0,0,.25);
+  }
+
+  .card-body{ display:flex; flex-direction:column; gap:10px; }
+  .card h3{ margin:0; font-size:17.5px; font-weight:650; letter-spacing:-.005em; }
+  .card-body p{ margin:0; font-size:13.5px; line-height:1.8; color:#9aa1b6; }
+  .tags{ display:flex; gap:8px; flex-wrap:wrap; margin-top:4px; }
+  .tag{
+    font-family:var(--mono); font-size:11.5px; letter-spacing:.02em;
+    padding:4px 10px; border-radius:999px;
+    color:#c7cbe0; background:rgba(255,255,255,.035);
+    border:1px solid rgba(255,255,255,.12);
+  }
+  .card-link{
+    margin-top:auto; padding-top:6px;
+    display:inline-flex; align-items:center; gap:6px;
+    font-size:13.5px; font-weight:600;
+    color:#a5b4fc;
+  }
+  .card-link span{ transition:transform .3s ease; }
+  .card:hover .card-link{ color:#c7d2fe; }
+  .card:hover .card-link span{ transform:translateX(4px); }
+
+  /* ---------- 关于 ---------- */
+  .about-grid{
+    display:grid; grid-template-columns:1.05fr .95fr; gap:56px; align-items:start;
+  }
+  .about-text p{ margin:0 0 18px; color:#b6bccd; font-size:15.5px; line-height:2; }
+  .about-meta{
+    display:inline-flex; align-items:center; gap:8px;
+    margin-top:6px; padding:8px 14px;
+    border-radius:999px; border:1px solid var(--line);
+    background:rgba(255,255,255,.03);
+    font-size:12.5px; color:var(--muted);
+  }
+  .about-meta i{
+    width:6px; height:6px; border-radius:50%; background:#34d399;
+    box-shadow:0 0 10px rgba(52,211,153,.9);
+  }
+
+  .skill-group{ margin-bottom:26px; }
+  .skill-group:last-child{ margin-bottom:0; }
+  .skill-group h4{
+    margin:0 0 12px;
+    font-family:var(--mono); font-size:11px; font-weight:500;
+    letter-spacing:.2em; text-transform:uppercase; color:var(--muted);
+  }
+  .chips{ display:flex; flex-wrap:wrap; gap:10px; }
+  .chip{
+    font-size:13.5px;
+    padding:8px 15px; border-radius:12px;
+    background:rgba(255,255,255,.035);
+    border:1px solid var(--line);
+    color:#d5d9e8;
+    transition:border-color .3s ease, transform .3s ease, background .3s ease, color .3s ease;
+  }
+  .chip:hover{
+    border-color:rgba(103,232,249,.5);
+    background:rgba(103,232,249,.07);
+    color:#fff; transform:translateY(-2px);
+  }
+
+  /* ---------- 联系 ---------- */
+  .email-row{
+    display:flex; align-items:center; justify-content:center;
+    gap:14px; flex-wrap:wrap;
+    margin:30px 0 34px;
+  }
+  .email-btn{
+    position:relative;
+    border:0; background:none; padding:8px 4px 10px;
+    font-size:clamp(1.25rem, 4.2vw, 2.1rem);
+    font-weight:700; letter-spacing:-.01em; color:#fff;
+    cursor:pointer;
+    border-bottom:1px dashed rgba(255,255,255,.28);
+    transition:color .3s ease, border-color .3s ease, text-shadow .3s ease;
+  }
+  .email-btn:hover{
+    color:#a5f3fc; border-color:rgba(103,232,249,.75);
+    text-shadow:0 0 28px rgba(103,232,249,.55);
+  }
+  .copy-hint{
+    font-family:var(--mono); font-size:11px; letter-spacing:.16em;
+    color:rgba(255,255,255,.4);
+    padding:4px 10px; border-radius:999px;
+    border:1px solid rgba(255,255,255,.1);
+  }
+
+  .socials{ display:flex; justify-content:center; gap:14px; margin-bottom:38px; }
+  .social{
+    width:48px; height:48px; border-radius:14px;
+    display:grid; place-items:center;
+    color:#c9cee0; text-decoration:none;
+    background:rgba(255,255,255,.035);
+    border:1px solid var(--line);
+    transition:transform .3s ease, color .3s ease, border-color .3s ease, box-shadow .3s ease, background .3s ease;
+  }
+  .social:hover{
+    color:#fff; transform:translateY(-3px);
+    border-color:rgba(103,232,249,.5);
+    background:rgba(103,232,249,.07);
+    box-shadow:0 16px 34px -16px rgba(34,211,238,.6);
+  }
+  .social svg{ width:20px; height:20px; }
+
+  .small-note{ font-weight:400; color:var(--muted); font-size:12px; }
+
+  /* ---------- 页脚 ---------- */
+  .footer{
+    position:relative; z-index:2;
+    padding:30px 24px 38px;
+    text-align:center;
+    font-size:12.5px; color:rgba(255,255,255,.36);
+    background:rgba(5,6,15,.96);
+    border-top:1px solid rgba(255,255,255,.06);
+  }
+  .footer p{ margin:0; letter-spacing:.04em; }
+
+  /* ---------- 滚动显现 ---------- */
+  .reveal{
+    opacity:0; transform:translateY(26px);
+    transition:opacity .85s cubic-bezier(.2,.7,.2,1), transform .85s cubic-bezier(.2,.7,.2,1);
+  }
+  .reveal.in{ opacity:1; transform:none; }
+
+  /* ---------- Toast ---------- */
+  .toast{
+    position:fixed; left:50%; bottom:34px; z-index:20;
+    transform:translate(-50%, 18px);
+    padding:12px 22px; border-radius:999px;
+    font-size:13.5px; color:#eaf2ff;
+    background:rgba(15,18,34,.9);
+    border:1px solid rgba(103,232,249,.35);
+    box-shadow:0 18px 50px -18px rgba(34,211,238,.55);
+    -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px);
+    opacity:0; pointer-events:none;
+    transition:opacity .35s ease, transform .35s ease;
+    max-width:min(90vw, 480px); text-align:center;
+  }
+  .toast.show{ opacity:1; transform:translate(-50%, 0); }
+
+  /* ---------- 降级 / 无障碍 ---------- */
+  .noscript{
+    position:fixed; left:0; right:0; bottom:0; z-index:30;
+    padding:14px 20px; text-align:center; font-size:13.5px;
+    background:rgba(15,18,34,.95); color:#e6e8f0;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior:auto; }
+    .reveal{ opacity:1; transform:none; transition:none; }
+    .scroll-hint{ display:none; }
+    .pulse, .scroll-hint i{ animation:none; }
+    .cursor-glow{ display:none; }
+  }
+  .no-motion .reveal{ opacity:1; transform:none; transition:none; }
+  .no-motion .hero-name{ opacity:0; transition:none; }
+  .no-motion .cursor-glow{ display:none; }
+  .no-motion .scroll-hint{ display:none; }
+  .no-motion .pulse{ animation:none; }
+
+  @media (max-width: 900px){
+    .cards{ grid-template-columns:1fr; }
+    .about-grid{ grid-template-columns:1fr; gap:44px; }
+  }
+  @media (max-width: 720px){
+    .nav{ padding:0 18px; }
+    .nav-links{ display:none; }
+    .section{ padding:96px 20px 104px; }
+    .hero{ padding-top:calc(var(--nav-h) + 24px); }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="fx" aria-hidden="true"></canvas>
+<div class="glow" aria-hidden="true"></div>
+<div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
+
+<header class="nav" id="nav">
+  <a class="brand" href="#top" aria-label="回到顶部">
+    <span class="brand-dot" aria-hidden="true"></span>
+    <span id="brandText">AQIQI</span>
+  </a>
+  <nav class="nav-links" aria-label="主导航">
+    <a href="#projects">项目</a>
+    <a href="#about">关于</a>
+    <a href="#contact">联系</a>
+  </nav>
+  <a class="btn btn-primary nav-cta" href="#contact">联系我</a>
+</header>
+
+<main id="top">
+  <section class="hero" id="hero">
+    <p class="eyebrow"><span class="pulse" aria-hidden="true"></span>你好，我是</p>
+    <h1 class="hero-name" id="heroName" aria-label="AQIQI">AQIQI</h1>
+    <p class="hero-tagline" id="tagline"></p>
+    <div class="hero-cta">
+      <a class="btn btn-primary" href="#projects">看看我的项目</a>
+      <a class="btn btn-ghost" href="#contact">聊一聊</a>
+    </div>
+    <div class="scroll-hint" aria-hidden="true"><span>向下滚动</span><i></i></div>
+  </section>
+
+  <section class="section" id="projects">
+    <div class="section-inner">
+      <div class="section-head reveal">
+        <span class="section-label">01 — SELECTED WORK</span>
+        <h2>精选项目</h2>
+        <p class="section-sub">三个能代表我做事方式的东西——它们都在解决真实问题，而不是演示一个库。</p>
+      </div>
+      <div class="cards" id="cards"></div>
+    </div>
+  </section>
+
+  <section class="section" id="about">
+    <div class="section-inner">
+      <div class="section-head reveal">
+        <span class="section-label">02 — ABOUT</span>
+        <h2>关于我</h2>
+      </div>
+      <div class="about-grid">
+        <div class="about-text reveal" id="aboutText"></div>
+        <div class="skills reveal" id="skills" data-delay="120"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section contact" id="contact">
+    <div class="section-inner">
+      <div class="reveal">
+        <span class="section-label">03 — CONTACT</span>
+        <h2>聊点什么？</h2>
+        <p class="section-sub">有新项目、职位，或者只是想碰撞一下想法，都欢迎来信。</p>
+      </div>
+      <div class="email-row reveal" data-delay="100">
+        <button class="email-btn" id="emailBtn" type="button" title="点击复制邮箱"><span id="emailText"></span></button>
+        <span class="copy-hint">点击复制</span>
+      </div>
+      <div class="socials reveal" id="socials" data-delay="180"></div>
+      <div class="reveal" data-delay="240">
+        <a class="btn btn-ghost" id="resumeBtn" href="#">下载简历 <span class="small-note">（占位）</span></a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer"><p id="footerText"></p></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<noscript><div class="noscript">这个页面需要 JavaScript 来渲染内容与粒子特效，请开启后再访问。</div></noscript>
+
+<script>
+/* =========================================================
+   1. 内容配置 —— 改这里就能替换整页文案
+   ========================================================= */
+const DATA = {
+  brand: 'AQIQI',                                   // 导航 logo 与粒子文字
+  name: 'AQIQI',                                    // 姓名占位，同时是 <h1> 与粒子采样的文本
+  role: '前端工程师 / 创意开发者',
+  tagline: '把想法做成会呼吸的界面——专注前端、动效，以及恰到好处的细节。',
+  email: 'hello@example.com',
+  location: '现居 中国 · 可远程协作',
+  about: [
+    '我是 AQIQI，一名喜欢把界面做出呼吸感的前端工程师。日常在业务代码和动效实验之间来回横跳，享受把一个普通交互打磨到顺手的过程。',
+    '工作之外，我会折腾 Canvas 与 WebGL、写点开源小玩具，也喜欢研究性能和交互细节。这个主页本身就是一个手写的小实验——没有框架，没有图片，只有一颗会回声的粒子。'
+  ],
+  skills: [
+    { label: '核心', items: ['JavaScript', 'TypeScript', 'HTML / CSS'] },
+    { label: '图形与动效', items: ['Canvas 2D', 'WebGL', 'CSS 动画', 'SVG'] },
+    { label: '工程', items: ['Node.js', 'Vite', 'Git', '性能优化'] }
+  ],
+  socials: [
+    { label: 'GitHub', href: '#', icon: 'github' },
+    { label: '邮箱',   href: '#', icon: 'mail' },
+    { label: '微信',   href: '#', icon: 'wechat' }
+  ],
+  resumeUrl: '#',
+  projects: [
+    {
+      no: '01',
+      title: '星轨 · 实时数据看板',
+      desc: '把三十秒刷新一次的运营指标做成一眼能读懂的实时大屏，WebSocket 断线重连后数据仍然保持一致。',
+      tags: ['TypeScript', 'Canvas', 'WebSocket'],
+      accent: 'linear-gradient(135deg,#0ea5e9,#6366f1)',
+      href: '#'
+    },
+    {
+      no: '02',
+      title: '墨迹 · 协作白板',
+      desc: '基于 CRDT 的多人实时白板，支持手绘、便签与光标跟随，五十人同屏依旧流畅。',
+      tags: ['React', 'CRDT', 'WebRTC'],
+      accent: 'linear-gradient(135deg,#8b5cf6,#ec4899)',
+      href: '#'
+    },
+    {
+      no: '03',
+      title: '轻舟 · 组件库',
+      desc: '零运行时开销的组件库，四十多个组件加完整主题系统，打包体积只有 18 KB。',
+      tags: ['Vue', 'Vite', 'Monorepo'],
+      accent: 'linear-gradient(135deg,#06b6d4,#22c55e)',
+      href: '#'
+    }
+  ],
+  footer: '© 2027 AQIQI · 用粒子与一点点执念手写而成'
+};
+
+/* =========================================================
+   2. 工具
+   ========================================================= */
+const $  = (sel, root = document) => root.querySelector(sel);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+const ICONS = {
+  github: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>',
+  mail:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.6"/><path d="M3.6 7.2 12 13l8.4-5.8"/></svg>',
+  wechat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.6 9.4c0-2.7-2.5-4.9-5.6-4.9S4.4 6.7 4.4 9.4c0 1.5.8 2.9 2.1 3.8l-.7 1.9 2.3-1.2c.6.1 1.2.2 1.9.2"/><path d="M15.6 9.4c2.5 0 4.5 1.7 4.5 3.8 0 1.2-.8 2.3-2 3l.5 1.8-2.2-1c-.5.1-1.1.2-1.7.2-2.3 0-4.2-1.3-4.5-3"/><circle cx="8.3" cy="8.7" r=".9" fill="currentColor" stroke="none"/><circle cx="11.2" cy="8.7" r=".9" fill="currentColor" stroke="none"/><circle cx="14.4" cy="13.4" r=".75" fill="currentColor" stroke="none"/><circle cx="17.1" cy="13.4" r=".75" fill="currentColor" stroke="none"/></svg>'
+};
+
+/* =========================================================
+   3. 渲染页面内容
+   ========================================================= */
+(function render() {
+  document.title = DATA.name + ' · ' + DATA.role;
+
+  $('#brandText').textContent = DATA.brand;
+  $('#heroName').textContent  = DATA.brand;
+  $('#heroName').setAttribute('aria-label', DATA.name);
+  $('#tagline').textContent   = DATA.tagline;
+  $('#footerText').textContent = DATA.footer;
+
+  // 项目卡片
+  const cards = $('#cards');
+  DATA.projects.forEach((p, i) => {
+    const a = document.createElement('a');
+    a.className = 'card reveal';
+    a.href = p.href || '#';
+    a.dataset.delay = String(i * 90);
+    a.innerHTML =
+      '<div class="thumb" style="--accent:' + esc(p.accent) + '"><span class="thumb-no">' + esc(p.no) + '</span></div>' +
+      '<div class="card-body">' +
+        '<h3>' + esc(p.title) + '</h3>' +
+        '<p>' + esc(p.desc) + '</p>' +
+        '<div class="tags">' + p.tags.map(t => '<span class="tag">' + esc(t) + '</span>').join('') + '</div>' +
+      '</div>' +
+      '<span class="card-link">查看项目 <span aria-hidden="true">→</span></span>';
+    cards.appendChild(a);
+  });
+
+  // 关于
+  const about = $('#aboutText');
+  about.innerHTML = DATA.about.map(t => '<p>' + esc(t) + '</p>').join('') +
+    '<span class="about-meta"><i aria-hidden="true"></i>' + esc(DATA.location) + '</span>';
+
+  // 技能
+  const skills = $('#skills');
+  skills.innerHTML = DATA.skills.map(g =>
+    '<div class="skill-group"><h4>' + esc(g.label) + '</h4><div class="chips">' +
+    g.items.map(it => '<span class="chip">' + esc(it) + '</span>').join('') +
+    '</div></div>'
+  ).join('');
+
+  // 联系
+  $('#emailText').textContent = DATA.email;
+  $('#resumeBtn').href = DATA.resumeUrl || '#';
+  $('#socials').innerHTML = DATA.socials.map(s =>
+    '<a class="social" href="' + esc(s.href || '#') + '" aria-label="' + esc(s.label) + '" title="' + esc(s.label) + '">' +
+    (ICONS[s.icon] || ICONS.mail) + '</a>'
+  ).join('');
+})();
+
+/* =========================================================
+   4. 交互：导航、滚动显现、卡片倾斜、复制邮箱
+   ========================================================= */
+(function ui() {
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const finePointer  = matchMedia('(pointer: fine)').matches;
+
+  // 占位链接不跳回顶部
+  document.addEventListener('click', e => {
+    const a = e.target.closest && e.target.closest('a[href="#"]');
+    if (a) e.preventDefault();
+  });
+
+  // 导航滚动态
+  const nav = $('#nav');
+  const onScroll = () => nav.classList.toggle('scrolled', (window.scrollY || 0) > 30);
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  // 滚动显现
+  const targets = document.querySelectorAll('.reveal');
+  if (reduceMotion || !('IntersectionObserver' in window)) {
+    targets.forEach(el => el.classList.add('in'));
+  } else {
+    const io = new IntersectionObserver(entries => {
+      for (const en of entries) {
+        if (en.isIntersecting) {
+          const d = Number(en.target.dataset.delay || 0);
+          if (d) en.target.style.transitionDelay = d + 'ms';
+          en.target.classList.add('in');
+          io.unobserve(en.target);
+        }
+      }
+    }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+    targets.forEach(el => io.observe(el));
+  }
+
+  // 卡片：光斑跟随 + 3D 倾斜
+  if (finePointer && !reduceMotion) {
+    document.querySelectorAll('.card').forEach(card => {
+      card.addEventListener('pointermove', e => {
+        const r = card.getBoundingClientRect();
+        const x = e.clientX - r.left, y = e.clientY - r.top;
+        card.style.setProperty('--mx', x + 'px');
+        card.style.setProperty('--my', y + 'px');
+        const ry = ((x / r.width) - 0.5) * 11;
+        const rx = -((y / r.height) - 0.5) * 9;
+        card.style.transform =
+          'perspective(900px) rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg) translateY(-4px)';
+      });
+      card.addEventListener('pointerleave', () => { card.style.transform = ''; });
+    });
+  }
+
+  // 跟随光斑
+  if (finePointer && !reduceMotion) {
+    const glow = $('#cursorGlow');
+    window.addEventListener('pointermove', e => {
+      if (e.pointerType && e.pointerType !== 'mouse') return;
+      glow.style.transform = 'translate3d(' + e.clientX + 'px,' + e.clientY + 'px,0)';
+      glow.style.opacity = '1';
+    }, { passive: true });
+  }
+
+  // 复制邮箱
+  const toast = $('#toast');
+  let toastTimer = 0;
+  const showToast = msg => {
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 1900);
+  };
+
+  const copyText = async text => {
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch (e) { /* 继续走降级 */ }
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) { return false; }
+  };
+
+  $('#emailBtn').addEventListener('click', async () => {
+    const ok = await copyText(DATA.email);
+    showToast(ok ? '已复制到剪贴板：' + DATA.email : '复制失败，请手动复制：' + DATA.email);
+  });
+})();
+
+/* =========================================================
+   5. 粒子系统：文字点云 → 3D 投影 → 滚动化为星尘
+   ========================================================= */
+(function fx() {
+  const canvas = document.getElementById('fx');
+  const ctx    = canvas.getContext('2d');
+  const hero   = document.getElementById('hero');
+  const h1     = document.getElementById('heroName');
+
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const finePointer  = matchMedia('(pointer: fine)').matches;
+  if (reduceMotion) document.documentElement.classList.add('no-motion');
+  if (!ctx) return;
+
+  const COLORS  = [[103, 232, 249], [129, 140, 248], [192, 132, 252], [244, 114, 182]];
+  const ALPHA_Q = [0.16, 0.3, 0.46, 0.62, 0.78, 0.9];
+
+  let W = 0, H = 0, DPR = 1, cx = 0, cy = 0, heroH = 0;
+  let textParts = [], dust = [];
+  let raf = 0, t0 = performance.now(), arrived = false;
+  let spS = 0, rotX = 0, rotY = 0;
+  const mouse = { x: 0, y: 0, active: false };
+
+  /* ---------- 尺寸 ---------- */
+  function setup() {
+    W = window.innerWidth;
+    H = window.innerHeight;
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width  = Math.max(1, Math.round(W * DPR));
+    canvas.height = Math.max(1, Math.round(H * DPR));
+    canvas.style.width  = W + 'px';
+    canvas.style.height = H + 'px';
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    cx = W / 2;
+    cy = H / 2;
+    heroH = hero.offsetHeight || H;
+  }
+
+  /* ---------- 采样 h1 文字得到点云 ---------- */
+  function sampleText() {
+    const range = document.createRange();
+    range.selectNodeContents(h1);
+    const tr = range.getBoundingClientRect();
+    const w = Math.round(tr.width), h = Math.round(tr.height);
+    if (w < 8 || h < 8) return null;
+
+    const cs = getComputedStyle(h1);
+    const font = [cs.fontStyle, cs.fontWeight, cs.fontSize, cs.fontFamily].join(' ');
+
+    const off = document.createElement('canvas');
+    off.width = w; off.height = h;
+    const og = off.getContext('2d', { willReadFrequently: true });
+    og.font = font;
+    try { og.letterSpacing = cs.letterSpacing || '0px'; } catch (e) {}
+    og.textAlign = 'center';
+    og.textBaseline = 'middle';
+    og.fillStyle = '#fff';
+    og.fillText(h1.textContent.trim(), w / 2, h / 2);
+
+    const data = og.getImageData(0, 0, w, h).data;
+    const pts = [];
+    const STEP = 2;
+    for (let y = 0; y < h; y += STEP) {
+      for (let x = 0; x < w; x += STEP) {
+        if (data[(y * w + x) * 4 + 3] > 110) pts.push(x, y);
+      }
+    }
+    if (pts.length < 40) return null;
+
+    // 视口坐标 → 相对屏幕中心的偏移（文档坐标系，滚动后仍对齐）
+    const ox0 = tr.left - cx;
+    const oy0 = (tr.top + window.scrollY) - cy;
+
+    return { pts, total: pts.length / 2, w, h, ox0, oy0 };
+  }
+
+  /* ---------- 构建粒子 ---------- */
+  function build(instant) {
+    const info = sampleText();
+
+    // 星尘
+    const dustN = W < 640 ? 110 : 220;
+    dust = [];
+    for (let i = 0; i < dustN; i++) {
+      dust.push({
+        x: Math.random() * W, y: Math.random() * H,
+        vx: (Math.random() - 0.5) * 0.08,
+        vy: -(0.015 + Math.random() * 0.05),
+        s: 0.7 + Math.random() * 1.3,
+        a: 0.10 + Math.random() * 0.22,
+        c: (Math.random() * 4) | 0,
+        phase: Math.random() * Math.PI * 2
+      });
+    }
+
+    textParts = [];
+    if (!info) return;
+
+    const N = !finePointer ? 1700 : (W < 1000 ? 3200 : (W < 1200 ? 4600 : 6000));
+    const { pts, total, w, ox0, oy0 } = info;
+    // 手机上的字号小得多，粒子也要按文字宽度等比缩小，否则糊成一团
+    const sizeScale = Math.max(0.5, Math.min(1, w / 520));
+
+    for (let i = 0; i < N; i++) {
+      const k = (Math.random() * total) | 0;
+      const px = pts[k * 2]   + (Math.random() - 0.5) * 1.5;
+      const py = pts[k * 2 + 1] + (Math.random() - 0.5) * 1.5;
+
+      const u = px / w;
+      let ci = Math.min(3, Math.floor(u * 3.999));
+      if (Math.random() < 0.18) ci = Math.min(3, Math.max(0, ci + (Math.random() < 0.5 ? -1 : 1)));
+
+      const ang = Math.random() * Math.PI * 2;
+      const rad = Math.hypot(W, H) * (0.34 + Math.random() * 0.48);
+
+      const ox = ox0 + px;
+      const oy = oy0 + py;
+
+      textParts.push({
+        ox, oy,
+        tz: (Math.random() * 2 - 1) * 44,
+        x: instant ? cx + ox : cx + Math.cos(ang) * rad,
+        y: instant ? cy + oy : cy + Math.sin(ang) * rad,
+        vx: 0, vy: 0,
+        s: (1.55 + Math.random() * 1.5) * sizeScale,
+        a: 0.55 + Math.random() * 0.45,
+        c: ci,
+        phase: Math.random() * Math.PI * 2,
+        delay: Math.random() * 0.4,
+        ax: 18 + Math.random() * Math.max(1, W - 36),
+        ay: 18 + Math.random() * Math.max(1, H - 36)
+      });
+    }
+    // 按颜色分组 → 渲染时 fillStyle 每帧最多切换 4 次
+    textParts.sort((a, b) => a.c - b.c);
+  }
+
+  /* ---------- 静态绘制（减少动效模式） ---------- */
+  function drawStatic() {
+    ctx.clearRect(0, 0, W, H);
+    ctx.globalCompositeOperation = 'lighter';
+
+    for (const d of dust) {
+      const c = COLORS[d.c];
+      ctx.fillStyle = 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + d.a.toFixed(3) + ')';
+      ctx.fillRect(d.x, d.y, d.s + 0.8, d.s + 0.8);
+    }
+
+    let curC = -1;
+    for (const p of textParts) {
+      if (p.c !== curC) {
+        curC = p.c;
+        const c = COLORS[curC];
+        ctx.fillStyle = 'rgb(' + c[0] + ',' + c[1] + ',' + c[2] + ')';
+      }
+      ctx.globalAlpha = Math.min(1, p.a);
+      ctx.fillRect(p.x - p.s * 0.5, p.y - p.s * 0.5, p.s, p.s);
+    }
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
+  }
+
+  /* ---------- 动画帧 ---------- */
+  function tick(now) {
+    raf = requestAnimationFrame(tick);
+    if (document.hidden) return;
+
+    const t = (now - t0) / 1000;
+    if (!arrived && t > 1.35) {
+      arrived = true;
+      document.body.classList.add('arrived');
+    }
+
+    const sp = Math.min(1, Math.max(0, (window.scrollY || 0) / (heroH * 0.95)));
+    spS += (sp - spS) * 0.09;
+
+    // 3D 旋转：鼠标视差 + 轻微自转（鼠标未进入页面时只用自转，避免初始坐标把文字转飞）
+    const nx = (finePointer && mouse.active) ? Math.max(-1.2, Math.min(1.2, (mouse.x - cx) / (W * 0.5))) : 0;
+    const ny = (finePointer && mouse.active) ? Math.max(-1.2, Math.min(1.2, (mouse.y - cy) / (H * 0.5))) : 0;
+    const tRY = nx * 0.26 + Math.sin(t * 0.5) * 0.045;
+    const tRX = ny * 0.14 + Math.cos(t * 0.37) * 0.02;
+    rotY += (tRY - rotY) * 0.07;
+    rotX += (tRX - rotX) * 0.07;
+
+    const cY = Math.cos(rotY), sY = Math.sin(rotY);
+    const cX = Math.cos(rotX), sX = Math.sin(rotX);
+
+    ctx.clearRect(0, 0, W, H);
+    ctx.globalCompositeOperation = 'lighter';
+
+    // 星尘
+    for (const d of dust) {
+      d.x += d.vx; d.y += d.vy;
+      if (d.x < -12) d.x = W + 12; else if (d.x > W + 12) d.x = -12;
+      if (d.y < -12) d.y = H + 12; else if (d.y > H + 12) d.y = -12;
+      const a = d.a * (0.55 + 0.45 * Math.sin(t * 1.25 + d.phase));
+      if (a < 0.02) continue;
+      const c = COLORS[d.c];
+      ctx.fillStyle = 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a.toFixed(3) + ')';
+      ctx.fillRect(d.x, d.y, d.s, d.s);
+    }
+
+    // 文字粒子
+    const fade = Math.min(1, t / 0.4);
+    const repel = finePointer && spS < 0.5 && mouse.active;
+    const R2 = 122 * 122;
+    let curC = -1;
+
+    for (const p of textParts) {
+      // 3D 投影
+      const rx = p.ox * cY - p.tz * sY;
+      let rz   = p.ox * sY + p.tz * cY;
+      const ry = p.oy * cX - rz * sX;
+      rz       = p.oy * sX + rz * cX;
+      const persp = 860 / (860 + rz);
+      let tx = cx + rx * persp;
+      let ty = cy + ry * persp;
+
+      // 滚动 → 散作全屏星尘
+      if (spS > 0.0001) {
+        tx += (p.ax - tx) * spS;
+        ty += (p.ay - ty) * spS;
+      }
+
+      // 开场：延迟启动的弹性汇聚
+      const gate = Math.min(1, Math.max(0, (t - p.delay) / 0.55));
+      const k = 0.028 * gate;
+
+      // 鼠标扰流
+      if (repel) {
+        const dx = p.x - mouse.x, dy = p.y - mouse.y;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < R2 && d2 > 0.5) {
+          const d = Math.sqrt(d2);
+          const f = (1 - d / 122) * 2.4;
+          p.vx += (dx / d) * f;
+          p.vy += (dy / d) * f;
+        }
+      }
+
+      p.vx = (p.vx + (tx - p.x) * k) * 0.87;
+      p.vy = (p.vy + (ty - p.y) * k) * 0.87;
+      p.x += p.vx;
+      p.y += p.vy;
+
+      // 亮度
+      let a = p.a * fade * (1 - spS * 0.55);
+      a *= 0.8 + 0.2 * Math.sin(t * 2.4 + p.phase);
+      if (a < 0.05) continue;
+
+      if (p.c !== curC) {
+        curC = p.c;
+        const c = COLORS[curC];
+        ctx.fillStyle = 'rgb(' + c[0] + ',' + c[1] + ',' + c[2] + ')';
+      }
+      ctx.globalAlpha = ALPHA_Q[Math.min(5, (a * 6) | 0)];
+
+      const s = p.s * (1 - spS * 0.35) * (0.78 + 0.22 * persp);
+      ctx.fillRect(p.x - s * 0.5, p.y - s * 0.5, s, s);
+    }
+
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
+  }
+
+  /* ---------- 启动 ---------- */
+  function start() {
+    setup();
+    build(reduceMotion || arrived);
+    if (reduceMotion) {
+      document.documentElement.classList.add('no-motion');
+      document.body.classList.add('arrived');
+      arrived = true;
+      drawStatic();
+      // 静态模式下滚出首屏后让画布淡出，避免粒子字钉在视口中央
+      const dim = () => {
+        const k = Math.min(1, Math.max(0, (window.scrollY || 0) / (heroH * 0.7)));
+        canvas.style.opacity = String(1 - k);
+      };
+      window.addEventListener('scroll', dim, { passive: true });
+      dim();
+    } else {
+      t0 = performance.now();
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(tick);
+    }
+  }
+
+  // 鼠标跟踪
+  if (finePointer && !reduceMotion) {
+    window.addEventListener('pointermove', e => {
+      if (e.pointerType && e.pointerType !== 'mouse') return;
+      mouse.x = e.clientX; mouse.y = e.clientY; mouse.active = true;
+    }, { passive: true });
+    document.documentElement.addEventListener('pointerleave', () => { mouse.active = false; });
+  }
+
+  // 尺寸变化：防抖后重建
+  let rzT = 0;
+  window.addEventListener('resize', () => {
+    clearTimeout(rzT);
+    rzT = setTimeout(() => {
+      setup();
+      build(reduceMotion || arrived);
+      if (reduceMotion) drawStatic();
+    }, 140);
+  });
+
+  start();
+})();
+</script>
+</body>
+</html>
